@@ -45,3 +45,10 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Map and data sources
+
+- The map (`src/components/grunnsjekk/hazard-map.tsx`) is loaded with `React.lazy` behind `<ClientOnly>`: maplibre-gl is browser-only and must not be imported from an SSR-reachable module.
+- Hazard layers (WMS endpoint, layer name, legend, buyer text) are defined only in `src/lib/hazards.ts`; the map and the cards both render from that list, so a new layer is one entry.
+- The base map is an OpenFreeMap style, never a CARTO basemap: CARTO tiles need an API key and render a watermark without one.
+- All map and address data is fetched straight from the browser from open, CORS-enabled services; no server proxy, so only add sources that send CORS headers.
